@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso {{ finca.nombre }}{% endblock %}
+{% block contenido %}
+
+<section class="pantalla-login">
+    <span class="eyebrow">{{ finca.nombre }}</span>
+    <h1>Código de acceso</h1>
+    <p class="portada-texto">Ingresa el código de esta finca para ver su dashboard.</p>
+
+    <form method="POST" class="formulario-login">
+        <label for="codigo">Código de acceso</label>
+        <input type="password" id="codigo" name="codigo" autofocus required autocomplete="off">
+        <button type="submit" class="boton boton-primario">Entrar</button>
+    </form>
+
+    <a href="{{ url_for('inicio') }}" class="enlace-volver">&larr; Elegir otra finca</a>
+</section>
+
+{% endblock %}

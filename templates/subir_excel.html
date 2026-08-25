@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Subir Excel &mdash; {{ finca.nombre }}{% endblock %}
+{% block contenido %}
+
+<section class="cabecera-seccion">
+    <span class="eyebrow">{{ finca.nombre }}</span>
+    <h1>Subir archivo Excel</h1>
+    <p class="portada-texto">
+        Sube el Excel con las hojas <strong>Gastos</strong>, <strong>Ingresos</strong> y <strong>Planilla</strong>.
+        Cada vez que subas un archivo nuevo, reemplaza por completo la información anterior de esta finca
+        y el dashboard se actualiza automáticamente.
+    </p>
+</section>
+
+<div class="rejilla-dos">
+    <form method="POST" enctype="multipart/form-data" class="tarjeta formulario-subida">
+        <label for="archivo_excel">Archivo Excel (.xlsx)</label>
+        <input type="file" id="archivo_excel" name="archivo_excel" accept=".xlsx,.xlsm" required>
+        <button type="submit" class="boton boton-primario">Subir y actualizar dashboard</button>
+    </form>
+
+    <div class="tarjeta tarjeta-ayuda">
+        <h3>¿No tienes el formato listo?</h3>
+        <p>Descarga la plantilla ya armada para {{ finca.nombre }}, con las columnas correctas
+        y un par de filas de ejemplo que puedes borrar.</p>
+        <a href="{{ url_for('descargar_plantilla', finca_id=finca_id) }}" class="boton boton-secundario">
+            Descargar plantilla de Excel
+        </a>
+        <hr>
+        <p class="texto-pequeno"><strong>Hoja "Gastos":</strong> Fecha, Numero_Factura, Produccion, Categoria, Descripcion, Monto</p>
+        <p class="texto-pequeno"><strong>Hoja "Ingresos":</strong> Fecha, Numero_Liquidacion, Produccion, Descripcion, Monto</p>
+        <p class="texto-pequeno"><strong>Hoja "Planilla":</strong> Fecha, Nombre_Empleado, Cargo, Salario_Bruto, Cargas_Sociales, Otros_Descuentos</p>
+        <p class="texto-pequeno">En "Produccion" usa: {{ finca.producciones | join(', ') }}</p>
+    </div>
+</div>
+
+{% endblock %}

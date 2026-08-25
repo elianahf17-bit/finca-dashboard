@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titulo %}Dashboard de Finca{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="cabecera">
+        <a href="{{ url_for('inicio') }}" class="cabecera-marca">
+            <span class="cabecera-marca-icono">⌂</span>
+            <span>Fincas &mdash; Cuadro de Mando</span>
+        </a>
+        {% if finca is defined %}
+        <nav class="cabecera-nav">
+            <span class="cabecera-finca-actual">{{ finca.nombre }}</span>
+            {% if session.get('acceso_finca_' ~ finca_id) %}
+                <a href="{{ url_for('dashboard', finca_id=finca_id) }}">Dashboard</a>
+                <a href="{{ url_for('subir_excel', finca_id=finca_id) }}">Subir Excel</a>
+                <a href="{{ url_for('salir', finca_id=finca_id) }}" class="enlace-salir">Salir</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </header>
+
+    <main class="contenedor">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, texto in mensajes %}
+                    <div class="aviso aviso-{{ categoria }}">{{ texto }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        Aplicación privada de administración de fincas &middot; los datos se guardan únicamente en este equipo
+    </footer>
+</body>
+</html>

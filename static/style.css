@@ -1,0 +1,264 @@
+:root {
+    --verde-potrero: #1F3A2E;
+    --verde-musgo: #4A6B4D;
+    --crema: #FBF7EE;
+    --crema-tarjeta: #FFFFFF;
+    --dorado-trigo: #C9A227;
+    --rojo-establo: #8B3A2B;
+    --texto: #2B2620;
+    --texto-suave: #6B6455;
+    --borde: #E4DDCB;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--crema);
+    color: var(--texto);
+    font-family: "Work Sans", -apple-system, sans-serif;
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    margin: 0 0 0.4em 0;
+    color: var(--verde-potrero);
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; margin-bottom: 0.8em; }
+
+a { color: inherit; }
+
+.eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dorado-trigo);
+    font-weight: 700;
+    margin-bottom: 0.6em;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+    background: var(--verde-potrero);
+    color: var(--crema);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.cabecera-marca {
+    text-decoration: none;
+    color: var(--crema);
+    font-family: "Fraunces", serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cabecera-marca-icono { color: var(--dorado-trigo); font-size: 1.3rem; }
+
+.cabecera-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.92rem;
+}
+
+.cabecera-nav a {
+    text-decoration: none;
+    color: var(--crema);
+    opacity: 0.85;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 2px;
+}
+
+.cabecera-nav a:hover { opacity: 1; border-bottom-color: var(--dorado-trigo); }
+
+.cabecera-finca-actual {
+    background: rgba(201, 162, 39, 0.18);
+    color: var(--dorado-trigo);
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.enlace-salir { opacity: 0.6 !important; }
+
+/* ---------- Layout ---------- */
+.contenedor {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+}
+
+.pie {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+    padding: 2rem 1rem 3rem;
+}
+
+/* ---------- Portada / login ---------- */
+.portada, .pantalla-login, .cabecera-seccion { margin-bottom: 2rem; }
+.portada-texto { color: var(--texto-suave); max-width: 46ch; }
+.pantalla-login { max-width: 380px; margin: 3rem auto; text-align: left; }
+
+.formulario-login { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1.2rem; }
+.formulario-login label { font-weight: 600; font-size: 0.9rem; }
+.formulario-login input {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+}
+
+.enlace-volver {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    text-decoration: none;
+}
+
+/* ---------- Tarjetas de finca (inicio) ---------- */
+.rejilla-fincas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.tarjeta-finca {
+    background: var(--crema-tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 1.6rem;
+    text-decoration: none;
+    color: var(--texto);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tarjeta-finca:hover { border-color: var(--dorado-trigo); transform: translateY(-2px); }
+
+.tarjeta-finca-etiqueta {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--verde-musgo);
+    font-weight: 700;
+}
+
+.tarjeta-finca-lista { margin: 0.3rem 0 1rem; padding-left: 1.1rem; color: var(--texto-suave); font-size: 0.92rem; }
+.tarjeta-finca-pie { margin-top: auto; font-weight: 600; color: var(--verde-potrero); font-size: 0.9rem; }
+
+/* ---------- Tarjetas generales ---------- */
+.tarjeta {
+    background: var(--crema-tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 1.6rem;
+}
+
+.rejilla-dos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.cabecera-seccion-dashboard {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* ---------- KPIs ---------- */
+.rejilla-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+.kpi { display: flex; flex-direction: column; gap: 0.4rem; }
+.kpi-etiqueta { font-size: 0.82rem; color: var(--texto-suave); font-weight: 600; }
+.kpi-valor { font-family: "Fraunces", serif; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.kpi-positivo { color: var(--verde-musgo); }
+.kpi-negativo { color: var(--rojo-establo); }
+.kpi-neutro { color: var(--dorado-trigo); }
+
+/* ---------- Tablas ---------- */
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabla th {
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--texto-suave);
+    border-bottom: 1px solid var(--borde);
+    padding: 0.5rem 0.4rem;
+}
+.tabla td { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
+.tabla tbody tr:last-child td { border-bottom: none; }
+.col-monto { text-align: right; }
+
+/* ---------- Formularios / botones ---------- */
+.boton {
+    display: inline-block;
+    text-align: center;
+    padding: 0.7rem 1.3rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: none;
+    cursor: pointer;
+}
+
+.boton-primario { background: var(--verde-potrero); color: var(--crema); }
+.boton-primario:hover { background: #16291f; }
+
+.boton-secundario { background: var(--dorado-trigo); color: var(--verde-potrero); }
+.boton-secundario:hover { background: #b58f20; }
+
+.formulario-subida { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
+.formulario-subida input[type="file"] { width: 100%; }
+
+.tarjeta-ayuda hr { border: none; border-top: 1px solid var(--borde); margin: 1rem 0; }
+.texto-pequeno { font-size: 0.82rem; color: var(--texto-suave); margin: 0.25rem 0; }
+
+.estado-vacio { text-align: center; padding: 3rem 1.5rem; }
+.estado-vacio p { color: var(--texto-suave); max-width: 44ch; margin: 0.5rem auto 1.4rem; }
+
+/* ---------- Avisos ---------- */
+.aviso {
+    padding: 0.85rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    margin-bottom: 1.25rem;
+}
+.aviso-error { background: #FBE9E5; color: var(--rojo-establo); border: 1px solid #EFC5BB; }
+.aviso-exito { background: #E9F1E7; color: var(--verde-musgo); border: 1px solid #C7DBC2; }
+
+@media (max-width: 640px) {
+    .cabecera { padding: 1rem; }
+    .contenedor { padding: 1.5rem 1rem 3rem; }
+}

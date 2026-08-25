@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+datos/finca.db
+datos/subidas/*
+!datos/subidas/.gitkeep

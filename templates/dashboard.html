@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard &mdash; {{ finca.nombre }}{% endblock %}
+{% block contenido %}
+
+<section class="cabecera-seccion cabecera-seccion-dashboard">
+    <div>
+        <span class="eyebrow">{{ finca.nombre }}</span>
+        <h1>Cuadro de mando</h1>
+        {% if ultima_subida %}
+        <p class="texto-pequeno">Última actualización: {{ ultima_subida.fecha_subida }} &middot; archivo "{{ ultima_subida.nombre_archivo }}"</p>
+        {% endif %}
+    </div>
+    <a href="{{ url_for('subir_excel', finca_id=finca_id) }}" class="boton boton-primario">Subir Excel nuevo</a>
+</section>
+
+{% if not hay_datos %}
+<div class="tarjeta estado-vacio">
+    <h2>Todavía no hay información cargada</h2>
+    <p>Sube el primer archivo Excel de {{ finca.nombre }} para ver aquí los ingresos, gastos y planilla.</p>
+    <a href="{{ url_for('subir_excel', finca_id=finca_id) }}" class="boton boton-primario">Subir el primer Excel</a>
+</div>
+{% else %}
+
+<section class="rejilla-kpis">
+    <div class="tarjeta kpi">
+        <span class="kpi-etiqueta">Ingresos totales</span>
+        <span class="kpi-valor kpi-positivo">₡{{ "{:,.0f}".format(total_ingresos) }}</span>
+    </div>
+    <div class="tarjeta kpi">
+        <span class="kpi-etiqueta">Gastos totales</span>
+        <span class="kpi-valor kpi-negativo">₡{{ "{:,.0f}".format(total_gastos) }}</span>
+    </div>
+    <div class="tarjeta kpi">
+        <span class="kpi-etiqueta">Planilla total</span>
+        <span class="kpi-valor kpi-neutro">₡{{ "{:,.0f}".format(total_planilla) }}</span>
+    </div>
+    <div class="tarjeta kpi">
+        <span class="kpi-etiqueta">Utilidad</span>
+        <span class="kpi-valor {{ 'kpi-positivo' if utilidad >= 0 else 'kpi-negativo' }}">₡{{ "{:,.0f}".format(utilidad) }}</span>
+    </div>
+    {% if mejor_mes %}
+    <div class="tarjeta kpi">
+        <span class="kpi-etiqueta">Mejor mes (por ingresos)</span>
+        <span class="kpi-valor kpi-neutro">{{ mejor_mes.mes }}</span>
+        <span class="texto-pequeno">₡{{ "{:,.0f}".format(mejor_mes.ingresos) }} en ingresos</span>
+    </div>
+    {% endif %}
+</section>
+
+<section class="rejilla-dos">
+    <div class="tarjeta">
+        <h3>Ingresos, gastos y planilla por mes</h3>
+        <canvas id="graficoMeses" height="220"></canvas>
+    </div>
+    <div class="tarjeta">
+        <h3>Ingresos y gastos por línea de producción</h3>
+        <canvas id="graficoProduccion" height="220"></canvas>
+    </div>
+</section>
+
+<section class="rejilla-dos">
+    <div class="tarjeta">
+        <h3>¿De dónde entra más plata? (leche, pollos, vacas, pollinaza...)</h3>
+        {% if tabla_conceptos %}
+        <canvas id="graficoConceptos" height="220"></canvas>
+        {% else %}
+        <p class="texto-pequeno">Agrega la columna "Concepto" en tus ingresos (ej. "Venta de pollos", "Venta de vacas de descarte") para ver este gráfico.</p>
+        {% endif %}
+    </div>
+    <div class="tarjeta">
+        <h3>Ingresos por concepto</h3>
+        <table class="tabla">
+            <thead><tr><th>Concepto</th><th>Veces</th><th class="col-monto">Total</th><th class="col-monto">% del ingreso</th></tr></thead>
+            <tbody>
+                {% for c in tabla_conceptos %}
+                <tr>
+                    <td>{{ c.concepto }}</td>
+                    <td>{{ c.cantidad }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(c.monto) }}</td>
+                    <td class="col-monto">{{ "%.0f"|format(c.porcentaje) }}%</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="texto-pequeno">Sin datos todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="rejilla-dos">
+    <div class="tarjeta">
+        <h3>¿En qué se va la plata? Gastos por categoría</h3>
+        {% if tabla_categorias %}
+        <canvas id="graficoCategorias" height="220"></canvas>
+        {% else %}
+        <p class="texto-pequeno">Todavía no hay gastos con categoría para mostrar.</p>
+        {% endif %}
+    </div>
+    <div class="tarjeta">
+        <h3>Categorías de gasto más frecuentes</h3>
+        <table class="tabla">
+            <thead><tr><th>Categoría</th><th>Veces</th><th class="col-monto">Total</th><th class="col-monto">% del gasto</th></tr></thead>
+            <tbody>
+                {% for c in tabla_categorias %}
+                <tr>
+                    <td>{{ c.categoria }}</td>
+                    <td>{{ c.cantidad }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(c.monto) }}</td>
+                    <td class="col-monto">{{ "%.0f"|format(c.porcentaje) }}%</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="texto-pequeno">Sin datos todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="tarjeta" style="margin-bottom: 1.25rem;">
+    <h3>¿En qué mes entró y salió más dinero?</h3>
+    <table class="tabla">
+        <thead><tr><th>Mes</th><th class="col-monto">Ingresos</th><th class="col-monto">Gastos</th><th class="col-monto">Planilla</th><th class="col-monto">Utilidad</th></tr></thead>
+        <tbody>
+            {% for fila in ranking_meses %}
+            <tr {% if loop.first %}style="font-weight: 600;"{% endif %}>
+                <td>{{ fila.mes }}{% if loop.first %} <span class="tarjeta-finca-etiqueta">MEJOR MES</span>{% endif %}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(fila.ingresos) }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(fila.gastos) }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(fila.planilla) }}</td>
+                <td class="col-monto {{ 'kpi-positivo' if fila.utilidad >= 0 else 'kpi-negativo' }}">₡{{ "{:,.0f}".format(fila.utilidad) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="texto-pequeno">Sin datos todavía.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="rejilla-dos">
+    <div class="tarjeta">
+        <h3>Planilla y cargas sociales por mes</h3>
+        <table class="tabla">
+            <thead><tr><th>Mes</th><th class="col-monto">Planilla pagada</th><th class="col-monto">Cargas sociales</th></tr></thead>
+            <tbody>
+                {% for fila in tabla_planilla_mensual %}
+                <tr>
+                    <td>{{ fila.mes }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(fila.planilla) }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(fila.cargas_sociales) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="texto-pequeno">Sin datos todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="tarjeta">
+        <h3>Planilla y cargas sociales por año</h3>
+        <table class="tabla">
+            <thead><tr><th>Año</th><th class="col-monto">Planilla pagada</th><th class="col-monto">Cargas sociales</th></tr></thead>
+            <tbody>
+                {% for fila in tabla_planilla_anual %}
+                <tr>
+                    <td>{{ fila.anio }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(fila.planilla) }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(fila.cargas_sociales) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="texto-pequeno">Sin datos todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="texto-pequeno" style="margin-top: 0.75rem;">Cargas sociales acumuladas (todo el historial): <strong>₡{{ "{:,.0f}".format(total_cargas_sociales) }}</strong></p>
+    </div>
+</section>
+
+<section class="tarjeta" style="margin-bottom: 1.25rem;">
+    <h3>Planilla total por funcionario</h3>
+    <table class="tabla">
+        <thead><tr><th>Funcionario</th><th>Cargo</th><th>Meses pagados</th><th class="col-monto">Cargas sociales</th><th class="col-monto">Total pagado</th></tr></thead>
+        <tbody>
+            {% for f in tabla_funcionarios %}
+            <tr>
+                <td>{{ f.nombre }}</td>
+                <td>{{ f.cargo }}</td>
+                <td>{{ f.veces }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(f.cargas_sociales) }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(f.total) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="texto-pequeno">Sin datos todavía.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="rejilla-dos">
+    <div class="tarjeta">
+        <h3>Últimos gastos</h3>
+        <table class="tabla">
+            <thead><tr><th>Fecha</th><th>Factura</th><th>Producción</th><th>Descripción</th><th class="col-monto">Monto</th></tr></thead>
+            <tbody>
+                {% for g in gastos %}
+                <tr>
+                    <td>{{ g.fecha }}</td>
+                    <td>{{ g.numero_factura }}</td>
+                    <td>{{ g.produccion }}</td>
+                    <td>{{ g.descripcion }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(g.monto) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="tarjeta">
+        <h3>Últimos ingresos</h3>
+        <table class="tabla">
+            <thead><tr><th>Fecha</th><th>Liquidación</th><th>Producción</th><th>Concepto</th><th class="col-monto">Monto</th></tr></thead>
+            <tbody>
+                {% for i in ingresos %}
+                <tr>
+                    <td>{{ i.fecha }}</td>
+                    <td>{{ i.numero_liquidacion }}</td>
+                    <td>{{ i.produccion }}</td>
+                    <td>{{ i.concepto }}</td>
+                    <td class="col-monto">₡{{ "{:,.0f}".format(i.monto) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="tarjeta">
+    <h3>Planilla</h3>
+    <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Funcionario</th><th>Cargo</th><th class="col-monto">Salario bruto</th><th class="col-monto">Cargas sociales</th><th class="col-monto">Total pagado</th></tr></thead>
+        <tbody>
+            {% for p in planilla %}
+            <tr>
+                <td>{{ p.fecha }}</td>
+                <td>{{ p.nombre_empleado }}</td>
+                <td>{{ p.cargo }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(p.salario_bruto) }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(p.cargas_sociales) }}</td>
+                <td class="col-monto">₡{{ "{:,.0f}".format(p.total_pagado) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+    const datosMeses = {{ datos_grafico_meses | tojson }};
+    const datosProduccion = {{ datos_grafico_produccion | tojson }};
+    const datosCategorias = {{ datos_grafico_categorias | tojson }};
+    const datosConceptos = {{ datos_grafico_conceptos | tojson }};
+
+    const colorIngresos = "#4A6B4D";
+    const colorGastos = "#8B3A2B";
+    const colorPlanilla = "#C9A227";
+    const paletaCategorias = ["#8B3A2B", "#C9A227", "#4A6B4D", "#6B4226", "#B5765A", "#8FA888", "#D4B483", "#5C4033"];
+    const paletaConceptos = ["#4A6B4D", "#C9A227", "#8FA888", "#D4B483", "#1F3A2E", "#6B4226", "#8B3A2B", "#B5765A"];
+
+    new Chart(document.getElementById("graficoMeses"), {
+        type: "bar",
+        data: {
+            labels: datosMeses.etiquetas,
+            datasets: [
+                { label: "Ingresos", data: datosMeses.ingresos, backgroundColor: colorIngresos },
+                { label: "Gastos", data: datosMeses.gastos, backgroundColor: colorGastos },
+                { label: "Planilla", data: datosMeses.planilla, backgroundColor: colorPlanilla },
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById("graficoProduccion"), {
+        type: "bar",
+        data: {
+            labels: datosProduccion.etiquetas,
+            datasets: [
+                { label: "Ingresos", data: datosProduccion.ingresos, backgroundColor: colorIngresos },
+                { label: "Gastos", data: datosProduccion.gastos, backgroundColor: colorGastos },
+            ]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+            scales: { x: { beginAtZero: true } }
+        }
+    });
+
+    if (datosCategorias.etiquetas.length > 0) {
+        new Chart(document.getElementById("graficoCategorias"), {
+            type: "doughnut",
+            data: {
+                labels: datosCategorias.etiquetas,
+                datasets: [{
+                    data: datosCategorias.montos,
+                    backgroundColor: datosCategorias.etiquetas.map((_, i) => paletaCategorias[i % paletaCategorias.length]),
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: "right" } },
+            }
+        });
+    }
+
+    if (datosConceptos.etiquetas.length > 0) {
+        new Chart(document.getElementById("graficoConceptos"), {
+            type: "doughnut",
+            data: {
+                labels: datosConceptos.etiquetas,
+                datasets: [{
+                    data: datosConceptos.montos,
+                    backgroundColor: datosConceptos.etiquetas.map((_, i) => paletaConceptos[i % paletaConceptos.length]),
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: "right" } },
+            }
+        });
+    }
+</script>
+
+{% endif %}
+{% endblock %}

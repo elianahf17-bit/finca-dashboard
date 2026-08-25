@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Elegir finca{% endblock %}
+{% block contenido %}
+
+<section class="portada">
+    <span class="eyebrow">Panel privado</span>
+    <h1>¿Cuál subfinca vas a revisar?</h1>
+    <p class="portada-texto">Cada finca guarda su información por separado y pide su propio código de acceso.</p>
+</section>
+
+<section class="rejilla-fincas">
+    {% for id, f in fincas.items() %}
+    <a href="{{ url_for('login', finca_id=id) }}" class="tarjeta-finca">
+        <span class="tarjeta-finca-etiqueta">Finca {{ id }}</span>
+        <h2>{{ f.nombre }}</h2>
+        <ul class="tarjeta-finca-lista">
+            {% for p in f.producciones %}
+            <li>{{ p }}</li>
+            {% endfor %}
+        </ul>
+        <span class="tarjeta-finca-pie">{{ f.num_funcionarios }} funcionarios en planilla &rarr;</span>
+    </a>
+    {% endfor %}
+</section>
+
+{% endblock %}
